@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { width:1280px; height:720px; background:#0b0e14; color:#e6e9ef;
+    font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  h2 { font-size:44px; margin-bottom:44px; }
+  .flow { display:flex; align-items:center; gap:18px; }
+  .box { background:#12161f; border:1px solid #2a3140; border-radius:14px;
+    padding:26px 28px; text-align:center; width:250px; }
+  .box b { display:block; font-size:24px; margin-bottom:8px; }
+  .box span { font-size:16px; color:#9aa3b2; line-height:1.45; display:block; }
+  .box.hl { border-color:#1db954; }
+  .box.hl b { color:#4ade80; }
+  .arrow { font-size:36px; color:#6cb8ff; }
+  .foot { margin-top:48px; font-size:20px; color:#9aa3b2; }
+  .foot b { color:#e6e9ef; }
+</style></head><body>
+  <h2>How Mover works</h2>
+  <div class="flow">
+    <div class="box"><b>CoinGecko</b><span>Live onchain data: price, volume, trades, liquidity, pool age</span></div>
+    <div class="arrow">&rarr;</div>
+    <div class="box hl"><b>Verdict engine</b><span>Deterministic rules — buy-driven, launch spike, thin liquidity, or &ldquo;don&rsquo;t know&rdquo;</span></div>
+    <div class="arrow">&rarr;</div>
+    <div class="box"><b>Explanation</b><span>Plain language, every figure linked to its GeckoTerminal source</span></div>
+  </div>
+  <div class="foot">Works fully <b>keyless</b> &middot; optional Groq narration &middot; Analyst key raises the limits</div>
+</body></html>

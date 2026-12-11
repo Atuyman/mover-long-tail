@@ -1,0 +1,97 @@
+{
+  "t0": 1796945981556,
+  "beats": [
+    {
+      "name": "title card",
+      "t": 1.8
+    },
+    {
+      "name": "app loaded",
+      "t": 7.96
+    },
+    {
+      "name": "scout loaded",
+      "t": 8.64
+    },
+    {
+      "name": "TWO pasted",
+      "t": 15.85
+    },
+    {
+      "name": "explain TWO attempt 1 submitted",
+      "t": 17.22
+    },
+    {
+      "name": "explain TWO result shown",
+      "t": 19.32
+    },
+    {
+      "name": "TWO verdict held",
+      "t": 26.33
+    },
+    {
+      "name": "evidence table held",
+      "t": 32.33
+    },
+    {
+      "name": "GeckoTerminal navigating",
+      "t": 33.46
+    },
+    {
+      "name": "GeckoTerminal source page",
+      "t": 45.46
+    },
+    {
+      "name": "GeckoTerminal held",
+      "t": 50.53
+    },
+    {
+      "name": "back to Mover",
+      "t": 50.93
+    },
+    {
+      "name": "result LOST after back — re-explain",
+      "t": 53.94
+    },
+    {
+      "name": "explain TWO-re attempt 1 submitted",
+      "t": 54.12
+    },
+    {
+      "name": "explain TWO-re result shown",
+      "t": 56.28
+    },
+    {
+      "name": "trade tape held",
+      "t": 68.28
+    },
+    {
+      "name": "scout held",
+      "t": 82.29
+    },
+    {
+      "name": "wSOL pasted",
+      "t": 88.82
+    },
+    {
+      "name": "explain wSOL attempt 1 submitted",
+      "t": 90.23
+    },
+    {
+      "name": "explain wSOL result shown",
+      "t": 91.82
+    },
+    {
+      "name": "wSOL verdict held",
+      "t": 102.82
+    },
+    {
+      "name": "architecture card",
+      "t": 102.87
+    },
+    {
+      "name": "outro card",
+      "t": 115.88
+    }
+  ]
+}
