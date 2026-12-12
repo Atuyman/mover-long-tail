@@ -32,11 +32,12 @@ exist. Mover's edge against ~406 AI Agents submissions:
 
 ## Hackathon requirements checklist
 
-- [ ] Public GitHub repo — **TODO:** create `Atuyman/mover-long-tail` (or
-      chosen name) and push this code; do NOT commit `.env.local` or any key.
-      Local git ready: 2 commits (`bc28566` scaffold, `06866be` UI polish).
-- [ ] Live app/demo — **TODO:** deploy to Vercel (`vercel --prod` or dashboard
-      import after the repo exists), free tier.
+- [x] Public GitHub repo — **DONE:**
+      [github.com/Atuyman/mover-long-tail](https://github.com/Atuyman/mover-long-tail)
+      (no `.env.local` or keys committed).
+- [x] Live app/demo — **DONE:**
+      [mover-long-tail.vercel.app](https://mover-long-tail.vercel.app)
+      (Vercel, free tier; verified loading with live pool data).
 - [x] Demo video, max 3 min — **DONE:** `video/mover-demo.mp4` (2:11,
       1280x720, recorded 11 Dec from live data; upload to YouTube/Loom is the
       submitter's step).
