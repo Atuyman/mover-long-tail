@@ -44,8 +44,9 @@ exist. Mover's edge against ~406 AI Agents submissions:
 - [x] README with setup steps + `.env.example` (no real keys) — this file.
 - [x] "How CoinGecko API is used" + "How Solana is used" sections — below.
 - [x] 2–4 screenshots or GIFs — **DONE:** `screenshots/` (5 captures, see below).
-- [ ] API-key claim form — **TODO (urgent):** submit before
-      **12 Dec 23:59 UTC = 13 Dec 06:59 WIB** (see NOTES.md for copy-paste answers).
+- [x] API-key claim form — **DONE:** submitted 12 Dec 2026, Analyst key
+      received (valid to 31 Dec 2026; kept in the deployment environment,
+      never committed).
 - [x] "Data by CoinGecko API" attribution on every screen showing data.
 
 ## How CoinGecko API is used
@@ -62,10 +63,11 @@ All data flows through `src/lib/coingecko.ts`:
 | SOL/USD price | `GET /simple/price?ids=solana` (api.coingecko.com) | same + key header |
 
 Keyless tier: ~5 calls/min shared IP. With `COINGECKO_API_KEY` set, the same
-code switches to `api.coingecko.com/api/v3/onchain` with the
-`x-cg-demo-api-key` header (Analyst key: 500k calls, 500 RPM). The `/v3/onchain`
-host without a key returns 401 — verified live; the keyless code path never
-calls it. Megafilter / WebSocket (Analyst exclusives) are not used yet — a
+code switches to `pro-api.coingecko.com/api/v3/onchain` with the
+`x-cg-pro-api-key` header (the hackathon key is an Analyst paid-tier key:
+500k calls, 500 RPM — the Demo host/header would reject it). If a keyed call
+ever fails, the request is retried keyless on GeckoTerminal, so the demo
+never breaks because of a key problem. Megafilter / WebSocket (Analyst exclusives) are not used yet — a
 possible day-3 upgrade for the scout.
 
 ## How Solana is used

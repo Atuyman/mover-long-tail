@@ -2,17 +2,21 @@
 // Two modes, same function signatures:
 //  - KEYLESS (default): GeckoTerminal public API, no key, ~5 calls/min shared IP.
 //    Covers everything the demo needs: pools, tokens, trades, OHLCV, new/trending pools.
-//  - KEYED (COINGECKO_API_KEY set): api.coingecko.com/api/v3/onchain with
-//    x-cg-demo-api-key header. Same paths, higher limits (Analyst key from the
-//    hackathon form = 500k calls, 500 RPM), plus exclusive endpoints
-//    (megafilter, deeper history) when we need them.
+//  - KEYED (COINGECKO_API_KEY set): pro-api.coingecko.com/api/v3/onchain with
+//    x-cg-pro-api-key header. The hackathon key is an Analyst (paid-tier) key,
+//    so it must use the Pro host + header — the Demo host/header
+//    (api.coingecko.com + x-cg-demo-api-key) rejects it. Same paths, higher
+//    limits (500k calls, 500 RPM). If a keyed call ever fails, the same
+//    request is retried keyless on GeckoTerminal so the demo never breaks
+//    because of a key problem.
 // Verified live from this VM 2026-12-11 ~04:20 WIB (see scripts/smoke.mjs):
 //  trending_pools, new_pools, pool trades, pool OHLCV, token info, simple/price
 //  all returned HTTP 200 keyless. /v3/onchain without a key returns 401 (expected).
 
 const GT_BASE = "https://api.geckoterminal.com/api/v2";
 const CG_BASE = "https://api.coingecko.com/api/v3";
-const CG_ONCHAIN = "https://api.coingecko.com/api/v3/onchain";
+const CG_PRO_BASE = "https://pro-api.coingecko.com/api/v3";
+const CG_ONCHAIN = "https://pro-api.coingecko.com/api/v3/onchain";
 
 export const NETWORK = "solana";
 
@@ -20,28 +24,38 @@ function keyed(): boolean {
   return Boolean(process.env.COINGECKO_API_KEY);
 }
 
-// When keyed, onchain calls go to the CoinGecko v3 onchain host (needs the key);
-// market-data calls stay on api.coingecko.com/api/v3. When keyless, onchain
-// calls go to GeckoTerminal, which serves the same data without auth.
-function onchainBase(): string {
-  return keyed() ? CG_ONCHAIN : GT_BASE;
-}
-
-function headers(): Record<string, string> {
+// When keyed, onchain calls go to the CoinGecko Pro v3 onchain host and
+// market-data calls to the Pro v3 host, both with the x-cg-pro-api-key header
+// (Analyst key). When keyless, onchain calls go to GeckoTerminal, which
+// serves the same data without auth.
+function headers(withKey: boolean): Record<string, string> {
   const h: Record<string, string> = { Accept: "application/json" };
-  if (process.env.COINGECKO_API_KEY) {
-    h["x-cg-demo-api-key"] = process.env.COINGECKO_API_KEY;
+  if (withKey && process.env.COINGECKO_API_KEY) {
+    h["x-cg-pro-api-key"] = process.env.COINGECKO_API_KEY;
   }
   return h;
 }
 
-async function get<T>(url: string): Promise<T> {
-  const res = await fetch(url, { headers: headers(), cache: "no-store" });
+async function fetchJson<T>(url: string, withKey: boolean): Promise<T> {
+  const res = await fetch(url, { headers: headers(withKey), cache: "no-store" });
   if (!res.ok) {
     const body = await res.text().catch(() => "");
     throw new Error(`CoinGecko ${res.status} on ${url}: ${body.slice(0, 200)}`);
   }
   return (await res.json()) as T;
+}
+
+// Onchain GET by path (e.g. /networks/solana/new_pools). Keyed first when a
+// key is set, with a keyless GeckoTerminal retry on any keyed failure.
+async function getOnchain<T>(path: string): Promise<T> {
+  if (keyed()) {
+    try {
+      return await fetchJson<T>(`${CG_ONCHAIN}${path}`, true);
+    } catch {
+      // fall through to the keyless path below
+    }
+  }
+  return fetchJson<T>(`${GT_BASE}${path}`, false);
 }
 
 // --- Types (subset of GeckoTerminal attributes we actually use) ---
@@ -102,16 +116,16 @@ export interface OhlcvList {
 
 /** Newest pools on Solana (GeckoTerminal keyless) or all networks. */
 export async function getNewPools(network = NETWORK): Promise<Pool[]> {
-  const data = await get<{ data: Pool[] }>(
-    `${onchainBase()}/networks/${network}/new_pools`,
+  const data = await getOnchain<{ data: Pool[] }>(
+    `/networks/${network}/new_pools`,
   );
   return data.data;
 }
 
 /** Trending pools on Solana. */
 export async function getTrendingPools(network = NETWORK): Promise<Pool[]> {
-  const data = await get<{ data: Pool[] }>(
-    `${onchainBase()}/networks/${network}/trending_pools`,
+  const data = await getOnchain<{ data: Pool[] }>(
+    `/networks/${network}/trending_pools`,
   );
   return data.data;
 }
@@ -121,19 +135,19 @@ export async function getTokenWithPools(
   address: string,
   network = NETWORK,
 ): Promise<{ token: TokenAttrs; pools: Pool[] }> {
-  const data = await get<{
+  const data = await getOnchain<{
     data: { id: string; type: string; attributes: TokenAttrs };
     included?: Pool[];
   }>(
-    `${onchainBase()}/networks/${network}/tokens/${address}?include=top_pools`,
+    `/networks/${network}/tokens/${address}?include=top_pools`,
   );
   return { token: data.data.attributes, pools: data.included ?? [] };
 }
 
 /** Single pool by address. */
 export async function getPool(address: string, network = NETWORK): Promise<Pool> {
-  const data = await get<{ data: Pool }>(
-    `${onchainBase()}/networks/${network}/pools/${address}`,
+  const data = await getOnchain<{ data: Pool }>(
+    `/networks/${network}/pools/${address}`,
   );
   return data.data;
 }
@@ -143,8 +157,8 @@ export async function getPoolTrades(
   poolAddress: string,
   network = NETWORK,
 ): Promise<TradeAttrs[]> {
-  const data = await get<{ data: { attributes: TradeAttrs }[] }>(
-    `${onchainBase()}/networks/${network}/pools/${poolAddress}/trades`,
+  const data = await getOnchain<{ data: { attributes: TradeAttrs }[] }>(
+    `/networks/${network}/pools/${poolAddress}/trades`,
   );
   return data.data.map((t) => t.attributes);
 }
@@ -156,8 +170,8 @@ export async function getPoolOhlcv(
   limit = 7,
   network = NETWORK,
 ): Promise<OhlcvList> {
-  const data = await get<{ data: { attributes: OhlcvList } }>(
-    `${onchainBase()}/networks/${network}/pools/${poolAddress}/ohlcv/${timeframe}?aggregate=1&limit=${limit}`,
+  const data = await getOnchain<{ data: { attributes: OhlcvList } }>(
+    `/networks/${network}/pools/${poolAddress}/ohlcv/${timeframe}?aggregate=1&limit=${limit}`,
   );
   return data.data.attributes;
 }
@@ -167,9 +181,15 @@ export async function getSimplePrice(
   ids: string[],
   vs = "usd",
 ): Promise<Record<string, Record<string, number>>> {
-  return get(
-    `${CG_BASE}/simple/price?ids=${ids.join(",")}&vs_currencies=${vs}`,
-  );
+  const path = `/simple/price?ids=${ids.join(",")}&vs_currencies=${vs}`;
+  if (keyed()) {
+    try {
+      return await fetchJson(`${CG_PRO_BASE}${path}`, true);
+    } catch {
+      // fall through to the keyless path below
+    }
+  }
+  return fetchJson(`${CG_BASE}${path}`, false);
 }
 
 /** Public GeckoTerminal URL for a pool — every figure we show links here. */
